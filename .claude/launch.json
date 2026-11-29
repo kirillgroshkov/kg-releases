@@ -6,20 +6,6 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["exec", "vite", "--port", "4100"],
       "port": 4100
-    },
-    {
-      "name": "netlify-moved",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4200",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "netlify-moved"
-      ],
-      "port": 4200
     }
   ]
 }

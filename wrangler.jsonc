@@ -3,8 +3,7 @@
 // Serves the vite build output as static assets, plus a small Worker (worker/index.ts) for /api/*.
 // Static asset requests are free and don't count towards the Workers request limits, only /api/*
 // requests do.
-// public/_headers applies as is. Netlify's redirects live in netlify.toml (not public/_redirects),
-// so that Cloudflare doesn't pick them up.
+// public/_headers applies as is.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "releases",
@@ -20,8 +19,7 @@
   "observability": { "enabled": true },
   "assets": {
     "directory": "./dist",
-    // Client-side routes (/releases, /settings, ...) get index.html with 200, the same as the
-    // `/releases /index.html 200` rules did on Netlify
+    // Client-side routes (/releases, /settings, ...) get index.html with 200
     "not_found_handling": "single-page-application",
     // Only these requests run the Worker, everything else is served as static assets
     "run_worker_first": ["/api/*"],

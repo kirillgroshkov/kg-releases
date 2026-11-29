@@ -144,16 +144,14 @@ releases depending on login state → hides the loader → `appReady.value = tru
 
 Cloudflare Workers: `wrangler.jsonc` serves `dist/` as Workers Static Assets with the built-in SPA
 fallback, plus a small Worker (`worker/index.ts`) that runs for `/api/*` only. `public/_headers`
-applies as is. Never add a `public/_redirects`: Cloudflare reads it too. `pnpm preview-cloudflare`
-serves the build locally the way Cloudflare does (port 8787), `pnpm deploy-cloudflare` builds and
-deploys from your machine. CI is Workers Builds (Cloudflare dashboard → Worker `releases` → Settings
-→ Builds, not in the repo): build command `pnpm build`, deploy command `pnpm exec wrangler deploy`
-(master → production). Preview builds are disabled (and `preview_urls: false`): Firebase login works
-only on hosts in Firebase Auth's authorized domains, which can't be wildcards, so per-branch URLs
-couldn't log in.
+applies as is. `pnpm preview-cloudflare` serves the build locally the way Cloudflare does (port
+8787), `pnpm deploy-cloudflare` builds and deploys from your machine. CI is Workers Builds
+(Cloudflare dashboard → Worker `releases` → Settings → Builds, not in the repo): build command
+`pnpm build`, deploy command `pnpm exec wrangler deploy` (master → production). Preview builds are
+disabled (and `preview_urls: false`): Firebase login works only on hosts in Firebase Auth's
+authorized domains, which can't be wildcards, so per-branch URLs couldn't log in.
 
-Netlify (retired, releases.netlify.app): `netlify.toml` publishes `netlify-moved/`, a static page
-that links to the new address and points to this repo as proof it's not phishing, on every path.
-Plain HTML, no build, not part of the app. Its builds are stopped in the Netlify UI, so editing it
-changes nothing live until they are turned back on. Preview it locally with the `netlify-moved`
-configuration in `.claude/launch.json` (port 4200).
+The former releases.netlify.app is frozen: Netlify builds are stopped, and on every path it shows
+the static "moved" page from `netlify-moved/`, published by `netlify.toml`. Leave both exactly as
+they are, never edit, move or delete them: they are the record of what's deployed there, and the
+live page links to `netlify-moved/index.html` on master as proof that it's not phishing.
