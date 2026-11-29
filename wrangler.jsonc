@@ -1,4 +1,5 @@
-// Cloudflare Workers deployment (in parallel to Netlify, see netlify.toml).
+// Cloudflare Workers deployment, https://releases.kirillgroshkov.workers.dev. The app moved here from
+// releases.netlify.app, which now only shows a "moved" page (see netlify.toml).
 // Serves the vite build output as static assets, plus a small Worker (worker/index.ts) for /api/*.
 // Static asset requests are free and don't count towards the Workers request limits, only /api/*
 // requests do.
@@ -20,7 +21,7 @@
   "assets": {
     "directory": "./dist",
     // Client-side routes (/releases, /settings, ...) get index.html with 200, the same as the
-    // `/releases /index.html 200` rules in public/_redirects on Netlify
+    // `/releases /index.html 200` rules did on Netlify
     "not_found_handling": "single-page-application",
     // Only these requests run the Worker, everything else is served as static assets
     "run_worker_first": ["/api/*"],

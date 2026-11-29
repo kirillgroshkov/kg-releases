@@ -1,0 +1,492 @@
+<!doctype html>
+<!--
+  What releases.netlify.app shows, on every path, since the app moved to Cloudflare Workers.
+  Deployed by netlify.toml (publish = "netlify-moved"), never by the app's build.
+  Plain HTML on purpose: no JavaScript, nothing loaded from other hosts (see the CSP below),
+  so anyone can read this file and see that the page only links to the new address.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Releases has moved</title>
+    <meta
+      name="description"
+      content="Releases moved to a new address: https://releases.kirillgroshkov.workers.dev"
+    />
+    <meta property="og:title" content="Releases has moved" />
+    <meta
+      property="og:description"
+      content="Same app, same code, new address: https://releases.kirillgroshkov.workers.dev"
+    />
+    <meta name="theme-color" content="#448aff" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://releases.kirillgroshkov.workers.dev/" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+
+    <style>
+      :root {
+        --font-sans:
+          system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        --fg: #1f2328;
+        --fg-muted: #59636e;
+        --bg: #f6f8fa;
+        --dot: #d0d7de;
+        --card: #fff;
+        --border: #e1e4e8;
+        --shadow: 0 1px 2px rgb(31 35 40 / 4%), 0 12px 40px rgb(31 35 40 / 8%);
+        /* The app's brand blue, for decoration */
+        --brand: #448aff;
+        --brand-soft: rgb(68 138 255 / 10%);
+        /* Darker blue for text on white and white on blue (4.7:1, WCAG AA) */
+        --accent: #2f6fe0;
+        --accent-hover: #245fcc;
+        --link: #2f6fe0;
+        --code-bg: rgb(31 35 40 / 6%);
+        --ok: #1a7f37;
+        --ok-soft: rgb(26 127 55 / 8%);
+        --ok-border: rgb(26 127 55 / 22%);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fg: #e6edf3;
+          --fg-muted: #9198a1;
+          --bg: #0d1117;
+          --dot: #262c36;
+          --card: #151b23;
+          --border: #2a313c;
+          --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 40px rgb(0 0 0 / 35%);
+          --brand-soft: rgb(68 138 255 / 14%);
+          --link: #6ea4ff;
+          --code-bg: rgb(230 237 243 / 8%);
+          --ok: #4ac26b;
+          --ok-soft: rgb(74 194 107 / 8%);
+          --ok-border: rgb(74 194 107 / 25%);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 48px 16px 32px;
+        font: 16px/1.6 var(--font-sans);
+        color: var(--fg);
+        /* Dot grid, like the background of the Releases logo */
+        background: radial-gradient(var(--dot) 1px, transparent 1.5px) 0 0 / 24px 24px var(--bg);
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 2px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+      code {
+        font: 0.875em var(--font-mono);
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: var(--code-bg);
+        white-space: nowrap;
+      }
+      svg {
+        flex: none;
+        fill: currentColor;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 600px;
+        padding: 40px;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 24px;
+        color: var(--fg);
+      }
+      .brand svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 5;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .brand span {
+        font-size: 22px;
+        font-weight: 300;
+        letter-spacing: 0.04em;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 32px;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        text-align: center;
+        text-wrap: balance;
+      }
+      .lead {
+        margin: 0 0 28px;
+        color: var(--fg-muted);
+        text-align: center;
+        font-size: 17px;
+        text-wrap: balance;
+      }
+
+      /* The one thing to click */
+      .go {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 20px 20px 24px;
+        border-radius: 14px;
+        background: var(--accent);
+        color: #fff;
+        text-decoration: none;
+        box-shadow: 0 8px 24px rgb(47 111 224 / 35%);
+        transition:
+          background 150ms,
+          transform 150ms,
+          box-shadow 150ms;
+      }
+      .go:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 12px 28px rgb(47 111 224 / 40%);
+      }
+      .go:active {
+        transform: none;
+      }
+      .go-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .go-title {
+        display: block;
+        font-size: 21px;
+        font-weight: 650;
+        line-height: 1.3;
+      }
+      .go-url {
+        display: block;
+        margin-top: 2px;
+        font: 15px/1.4 var(--font-mono);
+        overflow-wrap: anywhere;
+      }
+      .go-arrow {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: rgb(255 255 255 / 18%);
+        transition: transform 150ms;
+      }
+      .go:hover .go-arrow {
+        transform: translateX(3px);
+      }
+      .was {
+        margin: 12px 0 0;
+        text-align: center;
+        font-size: 14px;
+        color: var(--fg-muted);
+        text-wrap: balance;
+      }
+      .was s {
+        text-decoration-thickness: 1.5px;
+      }
+
+      .notes {
+        display: grid;
+        gap: 16px;
+        margin: 32px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .notes li,
+      .proof li {
+        display: flex;
+        gap: 14px;
+      }
+      .icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--brand-soft);
+        color: var(--brand);
+      }
+      .notes b {
+        display: block;
+      }
+      .notes p,
+      .proof p {
+        margin: 0;
+        color: var(--fg-muted);
+        font-size: 15px;
+      }
+
+      .trust {
+        margin-top: 36px;
+        padding: 24px;
+        border: 1px solid var(--ok-border);
+        border-radius: 14px;
+        background: var(--ok-soft);
+      }
+      .trust h2 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 8px;
+        font-size: 19px;
+        line-height: 1.3;
+        color: var(--fg);
+      }
+      .trust h2 svg {
+        color: var(--ok);
+      }
+      .trust > p {
+        margin: 0 0 18px;
+        font-size: 15px;
+      }
+      .proof {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .proof .icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--ok);
+        border: 1px solid var(--ok-border);
+      }
+      .proof p {
+        color: var(--fg);
+      }
+
+      footer {
+        margin-top: 24px;
+        color: var(--fg-muted);
+        font-size: 14px;
+        text-align: center;
+        text-wrap: balance;
+      }
+
+      @media (max-width: 520px) {
+        body {
+          padding-top: 16px;
+        }
+        .card {
+          padding: 28px 20px;
+          border-radius: 16px;
+        }
+        h1 {
+          font-size: 27px;
+        }
+        .lead {
+          font-size: 16px;
+        }
+        .go {
+          padding: 16px 14px 16px 18px;
+          gap: 12px;
+        }
+        .go-title {
+          font-size: 19px;
+        }
+        .go-url {
+          font-size: 14px;
+        }
+        .go-arrow {
+          width: 38px;
+          height: 38px;
+        }
+        .trust {
+          padding: 20px 16px;
+        }
+        .proof li {
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="brand">
+        <!-- The cube from the Releases logo -->
+        <svg width="52" height="52" viewBox="-3 -3 106 106" aria-hidden="true">
+          <path d="M4 24h72v72H4zM24 4h72v72H24zM4 24 24 4M76 24 96 4M76 96l20-20M4 96l20-20" />
+        </svg>
+        <span>releases</span>
+      </div>
+
+      <h1>Releases has moved</h1>
+      <p class="lead">Same app, same code, same author. It just lives at a new address now.</p>
+
+      <a class="go" href="https://releases.kirillgroshkov.workers.dev/">
+        <span class="go-text">
+          <span class="go-title">Go to the new address</span>
+          <span class="go-url">releases.<wbr />kirillgroshkov.<wbr />workers.dev</span>
+        </span>
+        <span class="go-arrow">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z" />
+          </svg>
+        </span>
+      </a>
+      <p class="was">It used to be <s>releases.netlify.app</s>, the page you're on.</p>
+
+      <ul class="notes">
+        <li>
+          <span class="icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M21.1,12.5L22.5,13.91L15.97,20.5L12.5,17L13.9,15.59L15.97,17.67L21.1,12.5M11,4A4,4 0 0,1 15,8A4,4 0 0,1 11,12A4,4 0 0,1 7,8A4,4 0 0,1 11,4M11,6A2,2 0 0,0 9,8A2,2 0 0,0 11,10A2,2 0 0,0 13,8A2,2 0 0,0 11,6M11,13C11.68,13 12.5,13.09 13.41,13.26L11.74,14.93L11,14.9C8.03,14.9 4.9,16.36 4.9,17V18.1H11.1L13,20H3V17C3,14.34 8.33,13 11,13Z"
+              />
+            </svg>
+          </span>
+          <div>
+            <b>Your account comes with you</b>
+            <p>
+              Sign in with GitHub once more on the new site. Your starred repos, settings and email
+              notifications are all still there: they belong to your GitHub account, not to the
+              address.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M17,18L12,15.82L7,18V5H17M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z"
+              />
+            </svg>
+          </span>
+          <div>
+            <b>Update your bookmarks</b>
+            <p>
+              Added Releases to your home screen? Remove the old icon and add the new address
+              instead.
+            </p>
+          </div>
+        </li>
+      </ul>
+
+      <section class="trust" aria-labelledby="trust-title">
+        <h2 id="trust-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5L12,1L21,5V11M12,21C15.75,20 19,15.54 19,11.22V6.3L12,3.18L5,6.3V11.22C5,15.54 8.25,20 12,21M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9"
+            />
+          </svg>
+          It's really us, not a phishing site
+        </h2>
+        <p>
+          A page that sends you elsewhere to sign in is exactly what phishing looks like, so it's
+          fair to be careful. You don't have to take our word for it: Releases is open source, and
+          the code shows it.
+        </p>
+        <ul class="proof">
+          <li>
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12,2A10,10 0 0,0 2,12C2,16.42 4.87,20.17 8.84,21.5C9.34,21.58 9.5,21.27 9.5,21C9.5,20.77 9.5,20.14 9.5,19.31C6.73,19.91 6.14,17.97 6.14,17.97C5.68,16.81 5.03,16.5 5.03,16.5C4.12,15.88 5.1,15.9 5.1,15.9C6.1,15.97 6.63,16.93 6.63,16.93C7.5,18.45 8.97,18 9.54,17.76C9.63,17.11 9.89,16.67 10.17,16.42C7.95,16.17 5.62,15.31 5.62,11.5C5.62,10.39 6,9.5 6.65,8.79C6.55,8.54 6.2,7.5 6.75,6.15C6.75,6.15 7.59,5.88 9.5,7.17C10.29,6.95 11.15,6.84 12,6.84C12.85,6.84 13.71,6.95 14.5,7.17C16.41,5.88 17.25,6.15 17.25,6.15C17.8,7.5 17.45,8.54 17.35,8.79C18,9.5 18.38,10.39 18.38,11.5C18.38,15.32 16.04,16.16 13.81,16.41C14.17,16.72 14.5,17.33 14.5,18.26C14.5,19.6 14.5,20.68 14.5,21C14.5,21.27 14.66,21.59 15.17,21.5C19.14,20.16 22,16.42 22,12A10,10 0 0,0 12,2Z"
+                />
+              </svg>
+            </span>
+            <p>
+              The source has been public since 2018:
+              <a href="https://github.com/kirillgroshkov/kg-releases"
+                >github.com/kirillgroshkov/kg-releases</a
+              >. Both the old and the new site are built from it.
+            </p>
+          </li>
+          <li>
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M6,2A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6M6,4H13V9H18V20H6V4M8,12V14H16V12H8M8,16V18H13V16H8Z"
+                />
+              </svg>
+            </span>
+            <p>
+              The repo's
+              <a href="https://github.com/kirillgroshkov/kg-releases#readme">README</a> links to the
+              new address, and
+              <a href="https://github.com/kirillgroshkov/kg-releases/blob/master/wrangler.jsonc"
+                ><code>wrangler.jsonc</code></a
+              >
+              is the config that deploys the app there.
+            </p>
+          </li>
+          <li>
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M14.6,16.6L19.2,12L14.6,7.4L16,6L22,12L16,18L14.6,16.6M9.4,16.6L4.8,12L9.4,7.4L8,6L2,12L8,18L9.4,16.6Z"
+                />
+              </svg>
+            </span>
+            <p>
+              This very page is in the same repo, at
+              <a
+                href="https://github.com/kirillgroshkov/kg-releases/blob/master/netlify-moved/index.html"
+                ><code>netlify-moved/index.html</code></a
+              >. It runs no JavaScript and loads nothing from other sites.
+            </p>
+          </li>
+          <li>
+            <span class="icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12,17C10.89,17 10,16.1 10,15C10,13.89 10.89,13 12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17M18,20V10H6V20H18M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V10C4,8.89 4.89,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"
+                />
+              </svg>
+            </span>
+            <p>
+              You sign in on <b>github.com</b>, on GitHub's own authorization screen. Releases never
+              sees your password. If a page that isn't github.com asks for it, close that page.
+            </p>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      Releases by
+      <a href="https://github.com/kirillgroshkov">@kirillgroshkov</a>
+      · Moved in November 2026
+    </footer>
+  </body>
+</html>

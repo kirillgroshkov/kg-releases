@@ -13,7 +13,6 @@
     "lint": "dev-lib lint",
     "check": "dev-lib check && vite build",
     "dev": "vite --port 4100 --open",
-    "build-netlify": "vite build",
     "deploy-cloudflare": "vite build && wrangler deploy",
     "preview-cloudflare": "vite build && wrangler dev",
     "preview": "vite preview --open"

@@ -1,6 +1,13 @@
+#
+# releases.netlify.app is retired: the app moved to https://releases.kirillgroshkov.workers.dev
+# (Cloudflare Workers, see wrangler.jsonc). Netlify only serves netlify-moved/, a static page that
+# says so, on every path. Nothing to build: the page is plain HTML, published as is.
+#
 [build]
-publish = "dist"
-command = "pnpm build-netlify"
+publish = "netlify-moved"
+# Set explicitly: without it Netlify would fall back to the build command in the site's UI settings
+# (`pnpm build-netlify`, which no longer exists)
+command = "echo 'Nothing to build, netlify-moved/ is published as is'"
 
 [build.environment]
 
@@ -19,30 +26,9 @@ to = "https://releases.netlify.app/:splat"
 status = 301
 force = true
 
+# Every path shows the "moved" page: old bookmarks (/releases, /settings), links in old emails.
+# Not forced, so existing files (favicon-96.png) are still served as themselves.
 [[redirects]]
-from = "http://pwa--releases.netlify.app/*"
-to = "https://pwa--releases.netlify.app/:splat"
-status = 301
-force = true
-
-# SPA
-#/* /index.html 200
-[[redirects]]
-from = "/"
-to = "/index.html"
-status = 200
-
-[[redirects]]
-from = "/releases"
-to = "/index.html"
-status = 200
-
-[[redirects]]
-from = "/projects/*"
-to = "/index.html"
-status = 200
-
-[[redirects]]
-from = "/settings"
+from = "/*"
 to = "/index.html"
 status = 200
