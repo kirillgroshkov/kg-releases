@@ -28,6 +28,9 @@ const {
   releasesLastDay,
   releasesCount,
   showScanningResumed,
+  favoriteRepoSet,
+  sortFavoriteRepoSet,
+  snapshotSortFavorites,
 } = await import('#src/store.js')
 
 // `hour` is in UTC: localDate.unix is the 00:00:00 UTC of that day
@@ -152,6 +155,28 @@ describe('hidden repos', () => {
     store.feedOptions.value = { showHidden: true }
     resetStore()
     expect(store.feedOptions.value).toEqual({})
+  })
+})
+
+describe('favorites sort snapshot', () => {
+  it('should take the snapshot from the first userFM and on snapshotSortFavorites only', () => {
+    onBackendResponse({ userFM: { ...userFM, favoriteRepos: ['org/a'] } })
+    expect([...sortFavoriteRepoSet.value]).toEqual(['org/a'])
+
+    // (Un)favoriting returns a new userFM: marked right away, but the feed order stays
+    onBackendResponse({ userFM: { ...userFM, favoriteRepos: ['org/a', 'org/b'] } })
+    expect([...favoriteRepoSet.value]).toEqual(['org/a', 'org/b'])
+    expect([...sortFavoriteRepoSet.value]).toEqual(['org/a'])
+
+    // Reload
+    snapshotSortFavorites()
+    expect([...sortFavoriteRepoSet.value]).toEqual(['org/a', 'org/b'])
+
+    // Logout and login again: the first userFM takes the snapshot again
+    resetStore()
+    expect(sortFavoriteRepoSet.value.size).toBe(0)
+    onBackendResponse({ userFM: { ...userFM, favoriteRepos: ['org/c'] } })
+    expect([...sortFavoriteRepoSet.value]).toEqual(['org/c'])
   })
 })
 

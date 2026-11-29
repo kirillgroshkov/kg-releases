@@ -112,7 +112,11 @@ Navigation inside components: `const { route } = useLocation()`, then `route('/r
 - `HomePage.tsx` (+ `HomePage.css`) — Login screen (guest-only)
 - `ReleasesPage.tsx` — Main releases feed grouped by date. `releasesLoader.ts` holds the day-walking
   fetch logic, the grouping and the unstar dialog state as module-level signals, so the component
-  only renders.
+  only renders. Within a day, repos are sorted favorites first, then semver, then non-semver (their
+  tags are marked with a dotted underline). Sorting never moves rows from under the user: favorites
+  are sorted by a snapshot (`sortFavoriteRepoSet`) updated only on reload, and "Load more" only adds
+  days below, as days are shown only once complete (fetched by UTC day, shown by local day, see
+  `firstCompleteDay`).
 - `SettingsPage.tsx` — Email notification preferences, logout
 
 ### CSS (`src/css/global.css`)

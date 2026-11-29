@@ -15,8 +15,8 @@ blockExoticSubdeps: true
 
 publicHoistPattern:
   - oxlint
-  - oxlint-tsgolint
   - oxfmt
+  - tsrs
 allowBuilds:
   esbuild: true
   '@firebase/util': false
@@ -27,3 +27,5 @@ allowBuilds:
 trustLockfile: true
 trustPolicyExcludePrune: true
 trustPolicy: no-downgrade
+trustPolicyExclude:
+  - tsrs

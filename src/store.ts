@@ -66,6 +66,13 @@ export const hiddenRepoSet = computed(() => new Set(store.userFM.value.hiddenRep
 export const favoriteRepoSet = computed(() => new Set(store.userFM.value.favoriteRepos))
 
 /**
+ * Favorites the feed is sorted by (favorites first in each day): a snapshot of favoriteRepoSet, taken
+ * when userFM first arrives and on every reload (see snapshotSortFavorites). So (un)favoriting marks
+ * the row right away, but doesn't move it from under the cursor: it moves on the next reload.
+ */
+export const sortFavoriteRepoSet = signal<ReadonlySet<string>>(new Set())
+
+/**
  * Releases shown in the feed. feedOptions are applied here too (not only by the Backend), as the
  * store can still have releases they exclude: fetched before the repo was hidden (e.g on another
  * device), or with other feedOptions. This also makes narrowing the feed instant (no reload).
@@ -136,6 +143,10 @@ export function removeRepoReleases(repoFullName: string): void {
  * They're kept in the store (and only removed from it on success, see removeRepoReleases), so
  * un-marking brings them back, and a reload in the meantime can't bring them back too early.
  */
+export function snapshotSortFavorites(): void {
+  sortFavoriteRepoSet.value = favoriteRepoSet.peek()
+}
+
 export function setRepoUnstarring(repoFullName: string, unstarring: boolean): void {
   const repos = new Set(store.unstarringRepos.value)
   if (unstarring) {
@@ -166,6 +177,9 @@ export function onBackendResponse(br: BackendResponse = {}): void {
 
   batch(() => {
     if (userFM) {
+      // The first userFM (after page load or login) brings the favorites: sort the feed by them right
+      // away, as the first reload may have started before (main.tsx doesn't await releasesService.init)
+      if (!store.userFM.value.id) sortFavoriteRepoSet.value = new Set(userFM.favoriteRepos)
       store.userFM.value = userFM
     }
 
@@ -190,6 +204,7 @@ export function resetStore(): void {
     store.userFM.value = { settings: {} } as UserFM
     store.ghostMode.value = false
     store.feedOptions.value = {}
+    sortFavoriteRepoSet.value = new Set()
     store.unstarringRepos.value = new Set()
     store.releasesUpdaterLastFinished.value = undefined
     store.scanningResumedAt.value = undefined

@@ -272,6 +272,15 @@ a:hover {
 .row.hidden-repo > summary {
   opacity: 0.5;
 }
+/*
+  Non-semver tags (nightlies, pre-releases, hashes), when not filtered out by feedOptions.semverOnly:
+  marked subtly, to see what the filter would skip
+*/
+.ver.non-semver {
+  font-weight: normal;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
 /* Icon before the repo name (and in the favorite button) */
 .mark {
   width: 16px;

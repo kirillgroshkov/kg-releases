@@ -20,6 +20,7 @@ import {
   unstarDialog,
 } from '#src/pages/releasesLoader.js'
 import type { ReleaseGroup } from '#src/pages/releasesLoader.js'
+import { isCanonicalSemverTag } from '#src/srv/model.js'
 import type { Release } from '#src/srv/model.js'
 import {
   dismissScanningResumed,
@@ -231,7 +232,7 @@ function ReleaseRow(props: ReleaseRowProps): JSX.Element {
               <br />
             </>
           )}
-          <span class="ver">{r.tagName}</span>
+          <Ver tagName={r.tagName} />
         </div>
         <div class="time">
           {timeHM(r.published)}
@@ -289,9 +290,7 @@ function GroupRow(props: GroupRowProps): JSX.Element {
           <RepoName repo={group.repo} fav={fav} hidden={hidden} />
           <div class="group-tags">
             {releases.slice(0, releases.length > 3 ? 2 : 3).map(r => (
-              <span key={r.id} class="ver">
-                {r.tagName}
-              </span>
+              <Ver key={r.id} tagName={r.tagName} />
             ))}
             {releases.length > 3 && <span class="ver">+{releases.length - 2} more</span>}
           </div>
@@ -328,6 +327,26 @@ function RepoName(props: RepoNameProps): JSX.Element {
       {hidden && <Icon path={mdiEyeOff} class="mark" />}
       {repo}
     </>
+  )
+}
+
+interface VerProps {
+  tagName: string
+}
+
+/**
+ * Release tag. Non-semver tags (see isCanonicalSemverTag) are marked subtly (and explained on hover):
+ * they're what "Only semver releases" filters out, so the mark shows that the detection works.
+ */
+function Ver(props: VerProps): JSX.Element {
+  const { tagName } = props
+
+  if (isCanonicalSemverTag(tagName)) return <span class="ver">{tagName}</span>
+
+  return (
+    <span class="ver non-semver" title="Not semver: filtered out by “Only semver releases”">
+      {tagName}
+    </span>
   )
 }
 
