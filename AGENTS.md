@@ -118,7 +118,8 @@ Navigation inside components: `const { route } = useLocation()`, then `route('/r
   are sorted by a snapshot (`sortFavoriteRepoSet`) updated only on reload, and "Load more" only adds
   days below, as days are shown only once complete (fetched by UTC day, shown by local day, see
   `firstCompleteDay`).
-- `SettingsPage.tsx` — Email notification preferences, logout
+- `SettingsPage.tsx` — User ID, logout. The email notification preferences are commented out while
+  notifications are not sent
 
 ### CSS (`src/css/global.css`)
 
