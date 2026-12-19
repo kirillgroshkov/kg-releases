@@ -10,8 +10,9 @@ https://releases.netlify.app/ only shows a "moved" page now.
 ## Commands
 
 ```bash
-pnpm dev              # Vite dev server on port 4100, auto-opens browser
-pnpm build            # Production build → dist/ (also writes the bundle report dist/stats.html)
+pnpm dev              # Vite dev server on port 4100, auto-opens browser (/api/* runs the Worker)
+pnpm build            # Production build → .cloudflare/output/v1/ (client assets and the Worker,
+                      # also writes the bundle report .cloudflare/output/v1/workers/default/assets/stats.html)
 pnpm lint             # Oxlint + oxfmt (via dev-lib)
 pnpm test             # Vitest unit tests (via dev-lib)
 pnpm check            # Check everything
@@ -143,16 +144,25 @@ releases depending on login state → hides the loader → `appReady.value = tru
 
 ## Deployment
 
-Cloudflare Workers: `wrangler.jsonc` serves `dist/` as Workers Static Assets with the built-in SPA
-fallback, plus a small Worker (`worker/index.ts`) that runs for `/api/*` only. `public/_headers`
-applies as is. `pnpm preview-cloudflare` serves the build locally the way Cloudflare does (port
-8787), `pnpm deploy-cloudflare` builds and deploys from your machine. CI is Workers Builds
-(Cloudflare dashboard → Worker `releases` → Settings → Builds, not in the repo): build command
-`pnpm build`, deploy command `pnpm exec wrangler deploy` (master → production). Preview builds are
-disabled (and `preview_urls: false`): Firebase login works only on hosts in Firebase Auth's
-authorized domains, which can't be wildcards, so per-branch URLs couldn't log in.
+Cloudflare Workers, deployed with the Cloudflare CLI `cf` (https://developers.cloudflare.com/cf/),
+not Wrangler: don't add Wrangler or Wrangler commands back. `cloudflare.config.ts` serves the client
+build as Workers Static Assets with the built-in SPA fallback, plus a small Worker
+(`worker/index.ts`) that runs for `/api/*` only. `public/_headers` and `public/.assetsignore` apply
+as is. `@cloudflare/vite-plugin` (in `vite.config.ts`) builds both into `.cloudflare/output/v1/`
+(Build Output, gitignored), and runs the Worker in workerd for `pnpm dev` and `pnpm preview`, so
+`/api/*` works locally and `pnpm preview` serves the build the way Cloudflare does.
+`pnpm deploy-cloudflare` builds and deploys from your machine (sign in once with
+`pnpm exec cf auth login`, `cf` doesn't reuse a Wrangler login); `pnpm exec cf deploy --dry-run`
+validates without signing in. CI is Workers Builds (Cloudflare dashboard → Worker `releases` →
+Settings → Builds, not in the repo): build command `pnpm build`, deploy command
+`pnpm exec cf deploy --prebuilt`, which deploys that build without building again (master →
+production). Preview builds are disabled (and `previewUrls: false`): Firebase login works only on
+hosts in Firebase Auth's authorized domains, which can't be wildcards, so per-branch URLs couldn't
+log in.
 
 The former releases.netlify.app is frozen: Netlify builds are stopped, and on every path it shows
 the static "moved" page from `netlify-moved/`, published by `netlify.toml`. Leave both exactly as
 they are, never edit, move or delete them: they are the record of what's deployed there, and the
-live page links to `netlify-moved/index.html` on master as proof that it's not phishing.
+live page links to `netlify-moved/index.html` on master as proof that it's not phishing. Their
+mentions of `wrangler.jsonc` (and the page's link to it) are stale since the move to `cf`: the file
+was deleted on purpose, don't recreate it.

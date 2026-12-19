@@ -1,4 +1,4 @@
-// Cloudflare Worker code (see wrangler.jsonc): Workers runtime types instead of DOM and Node.
+// Cloudflare Worker code (see cloudflare.config.ts): Workers runtime types instead of DOM and Node.
 // Type-checked by oxlint (pnpm lint), which picks the nearest tsconfig.json for each file.
 //
 // "types" declares the runtime's globals (Request, Response, URL, fetch, console), which really are

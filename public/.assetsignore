@@ -1,4 +1,5 @@
-# Files Cloudflare (wrangler deploy) should not upload from dist/, gitignore syntax.
+# Files Cloudflare (cf deploy) should not upload from the build's static assets, gitignore syntax.
+# Vite copies public/ into them, this file included (cf deploy reads it there, never uploads it).
 # Unlike Cloudflare Pages, Workers static assets upload hidden files too. Local deploys
 # would then publish whatever untracked dotfiles sit in public/: .DS_Store from the macOS Finder,
 # editor files, an .env by mistake. Builds from a git checkout (Workers Builds) don't have them.

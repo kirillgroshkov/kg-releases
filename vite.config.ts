@@ -1,3 +1,4 @@
+import { cloudflare } from '@cloudflare/vite-plugin'
 import prefresh from '@prefresh/vite'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vite'
@@ -24,11 +25,18 @@ export default defineConfig({
     // type rejects; Vite flattens it at runtime, so the cast only narrows the type
     prefresh() as Promise<Plugin>,
     inlineCss(),
-    analyzer({
-      analyzerMode: 'static',
-      fileName: 'stats.html',
-      defaultSizes: 'gzip',
-    }),
+    {
+      ...analyzer({
+        analyzerMode: 'static',
+        fileName: 'stats.html',
+        defaultSizes: 'gzip',
+      }),
+      // Client bundle only, the Worker build (worker/index.ts) would write its own stats.html
+      applyToEnvironment: env => env.name === 'client',
+    },
+    // Builds the Worker (worker/index.ts) next to the client and runs it in workerd during
+    // `vite dev` and `vite preview`, configured by cloudflare.config.ts. `cf deploy` deploys the result
+    cloudflare(),
     // visualizer({
     //   template: 'flamegraph',
     //   filename: 'dist/stats.html',

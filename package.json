@@ -13,8 +13,7 @@
     "lint": "dev-lib lint",
     "check": "dev-lib check && vite build",
     "dev": "vite --port 4100 --open",
-    "deploy-cloudflare": "vite build && wrangler deploy",
-    "preview-cloudflare": "vite build && wrangler dev",
+    "deploy-cloudflare": "cf deploy",
     "preview": "vite preview --open"
   },
   "dependencies": {
@@ -28,6 +27,7 @@
     "tslib": "^2"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2",
     "@cloudflare/workers-types": "^5",
     "@naturalcycles/dev-lib": "^20",
     "@naturalcycles/nodejs-lib": "^15",
@@ -35,13 +35,13 @@
     "@prefresh/utils": "^1",
     "@prefresh/vite": "^4",
     "@types/node": "^26",
+    "cf": "^1",
     "husky": "^9",
     "tsx": "^4",
     "typescript": "^7",
     "vite": "^8",
     "vite-bundle-analyzer": "^1",
-    "vitest": "^5",
-    "wrangler": "4.164.0"
+    "vitest": "^5"
   },
   "imports": {
     "#src/*.js": "./src/*.ts",

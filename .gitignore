@@ -52,3 +52,10 @@ node_modules
 /plugins
 /www/*
 !/www/.gitkeep
+
+# Cloudflare (cf, @cloudflare/vite-plugin) local state, build output, generated types, secrets
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/

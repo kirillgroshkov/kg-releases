@@ -1,7 +1,7 @@
 import type { ExportedHandler, IncomingRequestCfProperties } from '@cloudflare/workers-types'
 
 /**
- * The dynamic part of the site, a Cloudflare Worker (see wrangler.jsonc).
+ * The dynamic part of the site, a Cloudflare Worker (see cloudflare.config.ts).
  * Only /api/* requests run it (`run_worker_first`), everything else is served from the static
  * assets in dist/ without invoking it.
  */
