@@ -10,16 +10,21 @@ import type { ExportedHandler, IncomingRequestCfProperties } from '@cloudflare/w
 export default {
   fetch(request) {
     const { pathname } = new URL(request.url)
-    if (pathname === '/api/geo') return geo(request.cf)
+    if (pathname === '/api/geo') return geo(request)
     return Response.json({ error: 'Not found' }, { status: 404 })
   },
 } satisfies ExportedHandler
 
 /**
- * GET /api/geo, for testing: open it in a browser to see where Cloudflare thinks you are.
- * The app doesn't use it.
+ * GET /api/geo, for testing: open it in a browser to see your IP and where Cloudflare thinks you
+ * are. The app doesn't use it.
  */
 interface Geo {
+  /**
+   * The address the request came from: IPv6 if the client connected over IPv6, else IPv4.
+   * A dual-stack client usually prefers IPv6.
+   */
+  ip?: string
   /**
    * ISO 3166-1 alpha-2, e.g. `SE`. `T1` for Tor, `XX` for unknown.
    */
@@ -37,11 +42,16 @@ interface Geo {
 }
 
 /**
- * Where the visitor is, as Cloudflare sees it from their IP, and which Cloudflare data center
- * served them. Cloudflare fills in request.cf on every request: no lookup or third-party service.
+ * The visitor's IP, where they are as Cloudflare sees it from that IP, and which Cloudflare data
+ * center served them. Cloudflare fills in request.cf on every request: no lookup or third-party
+ * service.
  */
-function geo(cf: IncomingRequestCfProperties | undefined): Response {
+function geo(request: Request<unknown, IncomingRequestCfProperties>): Response {
+  const { cf, headers } = request
   const geo: Geo = {
+    // With Pseudo IPv4 set to "Overwrite Headers" (a zone setting, so not on workers.dev),
+    // cf-connecting-ip holds a made-up IPv4 and the real IPv6 is in cf-connecting-ipv6
+    ip: headers.get('cf-connecting-ipv6') ?? headers.get('cf-connecting-ip') ?? undefined,
     country: cf?.country,
     city: cf?.city,
     region: cf?.region,
