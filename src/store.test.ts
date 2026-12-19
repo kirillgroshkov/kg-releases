@@ -34,8 +34,9 @@ const {
 } = await import('#src/store.js')
 
 // `hour` is in UTC: localDate.unix is the 00:00:00 UTC of that day
-const ts = (isoDay: string, hour = 12): UnixTimestamp =>
-  (localDate(isoDay as IsoDate).unix + hour * 3600) as UnixTimestamp
+function ts(isoDay: string, hour = 12): UnixTimestamp {
+  return (localDate(isoDay as IsoDate).unix + hour * 3600) as UnixTimestamp
+}
 
 function release(id: string, repoFullName: string, published: UnixTimestamp): Release {
   return { id, repoFullName, published, v: '1.0.0', tagName: 'v1.0.0', descrHtml: '', author: 'a' }

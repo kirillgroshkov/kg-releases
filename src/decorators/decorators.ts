@@ -2,8 +2,6 @@ import type { AnyFunction } from '@naturalcycles/js-lib/types'
 import { errorDialog } from '#src/error.js'
 import { store } from '#src/store.js'
 
-const catchFn = ({ err }: { err: any }): void => errorDialog(err)
-
 export async function withProgress(fn: AnyFunction): Promise<void> {
   store.ghostMode.value = true
 
@@ -14,4 +12,8 @@ export async function withProgress(fn: AnyFunction): Promise<void> {
   } finally {
     store.ghostMode.value = false
   }
+}
+
+function catchFn({ err }: { err: any }): void {
+  errorDialog(err)
 }

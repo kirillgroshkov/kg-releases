@@ -6,8 +6,9 @@ minimumReleaseAgeExclude:
   - '@oxfmt/*'
   - eslint-plugin-oxlint
   - oxlint
-  - oxlint-tsgolint
   - '@oxlint/*'
+  - tsrs
+  - '@tsrs/*'
 
 optimisticRepeatInstall: false
 
@@ -27,5 +28,3 @@ allowBuilds:
 trustLockfile: true
 trustPolicyExcludePrune: true
 trustPolicy: no-downgrade
-trustPolicyExclude:
-  - tsrs

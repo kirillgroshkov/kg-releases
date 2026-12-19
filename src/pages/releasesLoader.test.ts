@@ -92,8 +92,9 @@ describe('groupReleases', () => {
 describe('firstCompleteDay', () => {
   // Local midnight of d2 in a timezone `hours` behind UTC (negative east of UTC).
   // localDate.unix is the UTC midnight here, as tests run in UTC
-  const localMidnight = (hours: number): UnixTimestamp =>
-    (localDate(d2).unix + hours * 3600) as UnixTimestamp
+  function localMidnight(hours: number): UnixTimestamp {
+    return (localDate(d2).unix + hours * 3600) as UnixTimestamp
+  }
 
   it('should skip the local day of dayLast only east of UTC, where it starts in the previous UTC day', () => {
     expect(firstCompleteDay(d2, localMidnight(-1))).toBe(d1) // UTC+1, e.g. Stockholm in winter

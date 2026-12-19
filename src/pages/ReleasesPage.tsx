@@ -39,12 +39,14 @@ export function ReleasesPage(): JSX.Element {
   useEffect(() => {
     // Auto-reload when the tab becomes visible again, at most once a minute
     let lastAutoReload: LocalTime | undefined
-    const onVisibilityChange = (): void => {
+
+    function onVisibilityChange(): void {
       if (document.visibilityState !== 'visible') return
       if (lastAutoReload?.isYoungerThan(1, 'minute')) return
       lastAutoReload = localTime.now()
       void reload()
     }
+
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => document.removeEventListener('visibilitychange', onVisibilityChange)
   }, [])
