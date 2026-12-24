@@ -18,8 +18,14 @@ let sentryUser: User = {}
 
 export function errorDialog(err: unknown): void {
   console.error(err)
+  // Handled by onUnauthorized, which is already leaving the page: an alert would only block that
+  if (isUnauthorizedError(err)) return
   captureException(err)
   alert(_stringify(err))
+}
+
+export function isUnauthorizedError(err: unknown): boolean {
+  return err instanceof HttpRequestError && err.data.responseStatusCode === 401
 }
 
 export function isGithubInsufficientScopeError(err: unknown): boolean {

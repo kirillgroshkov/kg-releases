@@ -1,17 +1,9 @@
 import { _Memo } from '@naturalcycles/js-lib/decorators'
 import { _filterFalsyValues } from '@naturalcycles/js-lib/object'
+import { setSentryUser } from '#src/error.js'
 import { api } from '#src/srv/api.service.js'
-import { firebaseService } from '#src/srv/firebase.service.js'
-import { GITHUB_STARS_SCOPE } from '#src/srv/model.js'
-import type {
-  AuthInput,
-  BackendResponse,
-  Release,
-  Repo,
-  RepoList,
-  UserSettings,
-} from '#src/srv/model.js'
-import { addReleases, onBackendResponse, removeRepoReleases, store } from '#src/store.js'
+import type { BackendResponse, Release, Repo, RepoList, UserSettings } from '#src/srv/model.js'
+import { addReleases, clearUser, onBackendResponse, removeRepoReleases, store } from '#src/store.js'
 
 class ReleasesService {
   async fetchReleases(minIncl: string, maxExcl = ''): Promise<BackendResponse> {
@@ -47,31 +39,17 @@ class ReleasesService {
     return await api.get<Release[]>(`repos/${repoFullName}/releases/fetch`)
   }
 
-  async login(): Promise<BackendResponse> {
-    return await this.auth(await firebaseService.signInWithGithub())
-  }
-
   /**
-   * Re-login with GITHUB_STARS_SCOPE, which updates the accessToken in the Backend.
-   * Should be called directly from a click handler, otherwise the popup can be blocked.
+   * Logs out this browser only. The cookie is HttpOnly, so only the Backend can remove it.
    */
-  async grantStarsPermission(): Promise<void> {
-    await this.auth(await firebaseService.signInWithGithub([GITHUB_STARS_SCOPE]))
-  }
+  async logout(): Promise<void> {
+    await api.post(`auth/logout`)
 
-  async auth(json: AuthInput): Promise<BackendResponse> {
-    const br = await api.post<BackendResponse>(`auth`, {
-      json,
-    })
-    // console.log('auth', br)
-
-    onBackendResponse(br)
-
-    return br
+    clearUser()
+    setSentryUser({})
   }
 
   async saveUserSettings(json: UserSettings): Promise<BackendResponse> {
-    await firebaseService.refreshIdToken() // protected endpoint
     const br = await api.put<BackendResponse>(`userSettings`, {
       json,
     })
@@ -83,10 +61,9 @@ class ReleasesService {
 
   /**
    * Unstars the repo on GitHub (for real).
-   * Throws error with code GITHUB_INSUFFICIENT_SCOPE, if grantStarsPermission is needed first.
+   * Throws error with code GITHUB_INSUFFICIENT_SCOPE, if loginToUnstar is needed first.
    */
   async unstarRepo(repoFullName: string): Promise<BackendResponse> {
-    await firebaseService.refreshIdToken() // protected endpoint
     const br = await api.delete<BackendResponse>(`starred/${repoFullName}`)
 
     onBackendResponse(br)
@@ -104,7 +81,6 @@ class ReleasesService {
     repoFullName: string,
     add: boolean,
   ): Promise<BackendResponse> {
-    await firebaseService.refreshIdToken() // protected endpoint
     const url = `${list}/${repoFullName}`
     const br = add ? await api.put<BackendResponse>(url) : await api.delete<BackendResponse>(url)
 
@@ -118,6 +94,8 @@ class ReleasesService {
     const br = await api.get<BackendResponse>(`init`)
 
     onBackendResponse(br)
+    const { id, username } = store.userFM.value
+    setSentryUser({ id, username })
 
     return br
   }

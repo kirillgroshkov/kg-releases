@@ -1,8 +1,8 @@
 ## Project Overview
 
 **kg-releases** is a Preact web app that tracks GitHub release notifications for starred
-repositories. Users log in with GitHub via Firebase Auth, and a separate backend (private repo)
-fetches/caches releases and sends email notifications.
+repositories. Users log in with GitHub (OAuth, handled by the backend), and a separate backend
+(private repo) fetches/caches releases and sends email notifications.
 
 Live at: https://releases.kirillgroshkov.workers.dev/ (Cloudflare Workers). The former
 https://releases.netlify.app/ only shows a "moved" page now.
@@ -70,7 +70,7 @@ inside the function.
 - **Vite** (built-in oxc JSX transform, `@prefresh/vite` HMR in dev), **TypeScript**, plain **CSS**
   (native nesting, no preprocessor)
 - **pnpm** package manager
-- **Firebase** for GitHub OAuth, **Sentry** (`@sentry/browser`) for error tracking
+- **Sentry** (`@sentry/browser`) for error tracking
 - **@naturalcycles/dev-lib** for shared lint/test/typecheck tooling
 - Imports: Node subpath imports only. `#src/x.js` for `.ts` files, `#src/x.jsx` for `.tsx` files,
   assets with their real extension (`#src/css/global.css`). Never introduce `@/` aliases.
@@ -79,10 +79,23 @@ inside the function.
 
 ### Service Layer (`src/srv/`)
 
-- `firebase.service.ts` — Firebase auth initialization and GitHub OAuth login
+- `auth.service.ts` — GitHub login (see Auth) and what happens on a 401
 - `releases.service.ts` — API calls to kg-backend3 for release data
-- `api.service.ts` — HTTP client with automatic auth headers
+- `api.service.ts` — HTTP client for `/api/releases` (same origin, see Auth)
 - `model.ts` — TypeScript interfaces (Release, UserSettings, etc.)
+
+### Auth
+
+The backend (kg-backend3) does the GitHub OAuth flow and authenticates requests by an HttpOnly
+session cookie, so the frontend never sees a credential. The Worker (`worker/index.ts`) forwards
+`/api/releases/*` to the backend: being same-origin is what makes the cookie first-party. Login is a
+full-page redirect to `/api/releases/auth/login`; the callback returns with `?login=1`
+(`&newUser=1`) or `?authError=…`, handled in `main.tsx`. `store.user` (`uid`, `githubId`) is only a
+hint that the user was logged in. When the API returns 401 for such a user, `onUnauthorized` logs in
+again automatically, once per tab session. Unstar asks for the `public_repo` scope on demand, and
+continues after the redirect (`loginToUnstar`). `pnpm dev` uses a separate OAuth App "Releases
+(dev)" (callback on `localhost:4100` only) and the production backend. Details:
+`docs/github-oauth-migration.md`.
 
 ### State (`src/store.ts`)
 
@@ -91,7 +104,8 @@ Module-level `@preact/signals`: one `store` object with a signal per field, deri
 as exported functions (`addReleases`, `onBackendResponse`, ...). A module-level `effect` persists
 `counter`, `releases`, `starredRepos`, `user` and `scanningResumedDismissedAt` to localStorage under
 the `state` key. `appReady` gates the router until bootstrap has finished. Never mutate nested
-objects, replace the signal value: `store.user.value = { ...store.user.value, idToken }`.
+objects, replace the signal value:
+`store.feedOptions.value = { ...store.feedOptions.value, ...patch }`.
 
 ### Routing (`src/router.tsx`)
 
@@ -130,8 +144,9 @@ Page-only rules live in a `*.css` next to the page, imported from the page modul
 
 ### Bootstrap Flow (`src/main.tsx`)
 
-Imports `global.css` → `initSentry()` → `render(<App />)` → initializes Firebase auth or loads
-releases depending on login state → hides the loader → `appReady.value = true`.
+Imports `global.css` → `initErrorHandlers()` (Sentry loads lazily, on the first error) →
+`takeLoginResult()` → `render(<App />)` → loads the user: awaited right after a login, in the
+background for a returning user, not at all for guests → hides the loader → `appReady.value = true`.
 
 ### Patterns
 
@@ -156,9 +171,8 @@ as is. `@cloudflare/vite-plugin` (in `vite.config.ts`) builds both into `.cloudf
 validates without signing in. CI is Workers Builds (Cloudflare dashboard → Worker `releases` →
 Settings → Builds, not in the repo): build command `pnpm build`, deploy command
 `pnpm exec cf deploy --prebuilt`, which deploys that build without building again (master →
-production). Preview builds are disabled (and `previewUrls: false`): Firebase login works only on
-hosts in Firebase Auth's authorized domains, which can't be wildcards, so per-branch URLs couldn't
-log in.
+production). Preview builds are disabled (and `previewUrls: false`): GitHub login works only on the
+single callback host of the OAuth App, so per-branch URLs couldn't log in.
 
 The former releases.netlify.app is frozen: Netlify builds are stopped, and on every path it shows
 the static "moved" page from `netlify-moved/`, published by `netlify.toml`. Leave both exactly as

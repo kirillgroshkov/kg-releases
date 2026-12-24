@@ -7,9 +7,7 @@
 import type { JSX } from 'preact'
 import { useLocation } from 'preact-iso'
 import { useEffect } from 'preact/hooks'
-// Notifications:
-// import { withProgress } from '#src/decorators/decorators.js'
-import { firebaseService } from '#src/srv/firebase.service.js'
+import { withProgress } from '#src/decorators/decorators.js'
 // Notifications:
 // import type { UserSettings } from '#src/srv/model.js'
 import { releasesService } from '#src/srv/releases.service.js'
@@ -29,7 +27,7 @@ export function SettingsPage(): JSX.Element {
   }, [])
 
   async function logout(): Promise<void> {
-    await firebaseService.logout()
+    await withProgress(async () => await releasesService.logout())
     route('/')
   }
 

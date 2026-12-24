@@ -1,9 +1,13 @@
 import { topbar } from '@naturalcycles/js-lib/browser'
 import { getFetcher } from '@naturalcycles/js-lib/http'
-import { _filterFalsyValues } from '@naturalcycles/js-lib/object'
-import { store } from '#src/store.js'
+import { isUnauthorizedError } from '#src/error.js'
+import { onUnauthorized } from '#src/srv/auth.service.js'
 
-const baseUrl = 'https://kg-backend3.appspot.com/releases'
+/**
+ * Same origin: the Worker (worker/index.ts) forwards it to the Backend. That's what makes the browser
+ * send the session cookie, which is the only authentication (HttpOnly, so it's not visible here).
+ */
+const baseUrl = '/api/releases'
 
 /**
  * Requests can overlap (e.g. a background unstar during a reload), so the topbar is hidden only
@@ -15,18 +19,12 @@ export const api = getFetcher({
   logResponse: true,
   baseUrl,
 })
-  .onBeforeRequest(req => {
-    const { uid, idToken } = store.user.value
-    Object.assign(
-      req.init.headers,
-      _filterFalsyValues({
-        idToken,
-        uid,
-      }),
-    )
-
+  .onBeforeRequest(() => {
     pendingRequests++
     topbar.show()
+  })
+  .onError(err => {
+    if (isUnauthorizedError(err)) onUnauthorized()
   })
   .onAfterResponse(() => {
     if (--pendingRequests === 0) topbar.hide()

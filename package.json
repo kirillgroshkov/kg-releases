@@ -21,7 +21,6 @@
     "@naturalcycles/js-lib": "^15",
     "@preact/signals": "^2",
     "@sentry/browser": "^11",
-    "firebase": "^13",
     "preact": "^11",
     "preact-iso": "^2",
     "tslib": "^2"

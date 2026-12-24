@@ -1,10 +1,11 @@
 import '#src/css/global.css'
-import { pDelay } from '@naturalcycles/js-lib/promise'
 import { render } from 'preact'
 import { App } from '#src/App.jsx'
+import { withProgress } from '#src/decorators/decorators.js'
 import { prod } from '#src/env.js'
-import { errorDialog, initErrorHandlers } from '#src/error.js'
-import { firebaseService } from '#src/srv/firebase.service.js'
+import { captureException, errorDialog, initErrorHandlers } from '#src/error.js'
+import { unstar } from '#src/pages/releasesLoader.js'
+import { takeLoginResult } from '#src/srv/auth.service.js'
 import { releasesService } from '#src/srv/releases.service.js'
 import { appReady, store } from '#src/store.js'
 
@@ -27,20 +28,53 @@ async function main(): Promise<void> {
     // otherwise - let it propagate
   })
 
+  const { loggedIn, newUser, authError, pendingUnstar } = takeLoginResult()
+
   // mount should happen after the error handlers are set up (originally: after Sentry.init, according to Sentry)
   render(<App />, document.querySelector('#app')!)
 
-  if (store.user.value.uid) {
+  if (loggedIn) {
+    // Awaited, as it sets store.user, which the route guards need
+    await withProgress(async () => await releasesService.init())
+  } else if (store.user.value.uid) {
     void releasesService.init()
-  } else {
-    // only init releasesService if user is NOT logged in
-    await firebaseService.init()
-    // Timeout prevents hanging on the splashscreen if Firebase auth stalls (e.g. iOS multi-tab IndexedDB contention)
-    await Promise.race([firebaseService.authStateChanged, pDelay(10_000)])
   }
 
   hideLoader()
   appReady.value = true
+
+  if (newUser) {
+    alert(
+      'Welcome to Releases!\nDepending on the number of stars it may take few minutes to import your starred repos and scan them.',
+    )
+  }
+  if (authError) onAuthError(authError)
+  if (pendingUnstar) void unstar(pendingUnstar)
+
+  deleteFirebaseAuth()
+}
+
+function onAuthError(authError: string): void {
+  // The user cancelled on GitHub
+  if (authError === 'access_denied') return
+
+  const err = new Error(`authError: ${authError}`)
+  console.error(err)
+  captureException(err)
+  // authError is not shown: it comes from the url, so a link could put any text here
+  alert(
+    authError === 'state'
+      ? 'Login with GitHub took too long, or cookies are blocked. Please try again.'
+      : 'Login with GitHub failed. Please try again.',
+  )
+}
+
+/**
+ * One-off cleanup: Firebase Auth, used until December 2026, kept its long-lived refresh token here.
+ * Remove a few months after that. No-op if it doesn't exist.
+ */
+function deleteFirebaseAuth(): void {
+  indexedDB.deleteDatabase('firebaseLocalStorageDb')
 }
 
 function hideLoader(): void {

@@ -14,7 +14,7 @@ export default defineConfig({
     name: 'releases',
     compatibilityDate: '2026-12-16',
     // No Preview or Version URLs (<branch|version>-releases.<subdomain>.workers.dev): GitHub login
-    // only works on hosts listed in Firebase Auth's authorized domains, which can't be wildcards.
+    // only works on the single callback host of the GitHub OAuth App.
     // Explicit, because when omitted the setting follows workersDev (on). Preview builds are also off
     // in Workers Builds (dashboard), so only master deploys.
     previewUrls: false,

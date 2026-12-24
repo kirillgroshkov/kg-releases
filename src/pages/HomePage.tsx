@@ -1,24 +1,8 @@
 import '#src/pages/HomePage.css'
 import type { JSX } from 'preact'
-import { useLocation } from 'preact-iso'
-import { withProgress } from '#src/decorators/decorators.js'
-import { releasesService } from '#src/srv/releases.service.js'
+import { login } from '#src/srv/auth.service.js'
 
 export function HomePage(): JSX.Element {
-  const { route } = useLocation()
-
-  async function login(): Promise<void> {
-    await withProgress(async () => {
-      const { newUser } = await releasesService.login()
-      if (newUser) {
-        alert(
-          'Welcome to Releases!\nDepending on the number of stars it may take few minutes to import your starred repos and scan them.',
-        )
-      }
-      route('/releases')
-    })
-  }
-
   return (
     <div class="home">
       <div class="logo1" />
@@ -32,7 +16,7 @@ export function HomePage(): JSX.Element {
       </div>
 
       <div class="login1">
-        <button type="button" class="btn btn-primary" onClick={() => void login()}>
+        <button type="button" class="btn btn-primary" onClick={login}>
           Login with github
         </button>
       </div>

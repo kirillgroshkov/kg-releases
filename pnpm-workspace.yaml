@@ -20,9 +20,7 @@ publicHoistPattern:
   - tsrs
 allowBuilds:
   esbuild: true
-  '@firebase/util': false
   '@parcel/watcher': false
-  protobufjs: false
   workerd: true
 
 trustLockfile: true

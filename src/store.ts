@@ -1,9 +1,9 @@
 import { _by, _minOrUndefined, _sortBy } from '@naturalcycles/js-lib/array'
 import { localTime } from '@naturalcycles/js-lib/datetime'
+import { _pick } from '@naturalcycles/js-lib/object'
 import { _stringMapValues } from '@naturalcycles/js-lib/types'
 import type { IsoDate, StringMap, UnixTimestamp } from '@naturalcycles/js-lib/types'
 import { batch, computed, effect, signal } from '@preact/signals'
-import type { UserInfo } from '#src/srv/firebase.service.js'
 import { isCanonicalSemverTag } from '#src/srv/model.js'
 import type {
   BackendResponse,
@@ -14,7 +14,14 @@ import type {
   UserFM,
 } from '#src/srv/model.js'
 
-export type StoreUser = UserInfo & { idToken?: string }
+/**
+ * Only a hint that the user was logged in (and what to show in the header until init() returns), not
+ * a credential: that's the HttpOnly session cookie. Empty for guests.
+ */
+export interface StoreUser {
+  uid?: string
+  githubId?: number
+}
 
 interface PersistedState {
   counter: number
@@ -27,13 +34,11 @@ interface PersistedState {
 
 const LS_ID = 'state'
 // `globalThis.localStorage?.` keeps the module importable in vitest (node env)
-const persisted: Partial<PersistedState> = JSON.parse(
-  globalThis.localStorage?.getItem(LS_ID) || '{}',
-)
+const persisted = readPersistedState()
 
 export const store = {
   counter: signal(persisted.counter ?? 0),
-  user: signal<StoreUser>(persisted.user ?? ({} as StoreUser)),
+  user: signal(toStoreUser(persisted.user)),
   userFM: signal<UserFM>({ settings: {} } as UserFM),
   ghostMode: signal(false),
   feedOptions: signal<FeedOptions>(persisted.feedOptions ?? {}),
@@ -181,6 +186,10 @@ export function onBackendResponse(br: BackendResponse = {}): void {
       // away, as the first reload may have started before (main.tsx doesn't await releasesService.init)
       if (!store.userFM.value.id) sortFavoriteRepoSet.value = new Set(userFM.favoriteRepos)
       store.userFM.value = userFM
+
+      const { id: uid, githubId } = userFM
+      const user = store.user.value
+      if (user.uid !== uid || user.githubId !== githubId) store.user.value = { uid, githubId }
     }
 
     if (releasesUpdaterLastFinished) {
@@ -197,11 +206,24 @@ export function dismissScanningResumed(): void {
   store.scanningResumedDismissedAt.value = localTime.nowUnix()
 }
 
+/**
+ * Reads localStorage, as store.user doesn't know if the user has logged out in another tab.
+ */
+export function isUserPersisted(): boolean {
+  return !!readPersistedState().user?.uid
+}
+
+export function clearUser(): void {
+  batch(() => {
+    store.user.value = {}
+    store.userFM.value = { settings: {} } as UserFM
+  })
+}
+
 export function resetStore(): void {
   batch(() => {
     store.counter.value = 0
-    store.user.value = {} as StoreUser
-    store.userFM.value = { settings: {} } as UserFM
+    clearUser()
     store.ghostMode.value = false
     store.feedOptions.value = {}
     sortFavoriteRepoSet.value = new Set()
@@ -215,6 +237,18 @@ export function resetStore(): void {
     store.lastStarred.value = []
     store.starredRepos.value = []
   })
+}
+
+/**
+ * Drops everything else that Firebase Auth's version of the app persisted (idToken, email), also from
+ * localStorage, as the persistence effect below writes it back on page load.
+ */
+export function toStoreUser(user: StoreUser = {}): StoreUser {
+  return _pick(user, ['uid', 'githubId'])
+}
+
+function readPersistedState(): Partial<PersistedState> {
+  return JSON.parse(globalThis.localStorage?.getItem(LS_ID) || '{}')
 }
 
 // Persistence: replaces Pinia $subscribe. The effect re-runs whenever one of the six signals changes.

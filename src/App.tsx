@@ -28,7 +28,14 @@ function Header(): JSX.Element | null {
         <NavLink href="/releases">Releases</NavLink>
         <NavLink href="/settings">Settings</NavLink>
       </nav>
-      {user.photoURL && <img class="avatar" src={user.photoURL + '&s=80'} alt="" loading="lazy" />}
+      {user.githubId && (
+        <img
+          class="avatar"
+          src={`https://avatars.githubusercontent.com/u/${user.githubId}?v=4&s=80`}
+          alt=""
+          loading="lazy"
+        />
+      )}
     </header>
   )
 }

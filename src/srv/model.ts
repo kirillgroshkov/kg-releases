@@ -44,21 +44,10 @@ export interface Repo {
 }
 
 /**
- * GitHub OAuth scope, required to star/unstar repos (GitHub has no narrower scope for stars).
- * Requested on demand (on first unstar), not at login.
- */
-export const GITHUB_STARS_SCOPE = 'public_repo'
-
-/**
- * Backend ErrorData.code, which means that GITHUB_STARS_SCOPE needs to be granted (or re-granted).
+ * Backend ErrorData.code, which means that the `public_repo` scope needs to be granted (or
+ * re-granted), see loginToUnstar.
  */
 export const GITHUB_INSUFFICIENT_SCOPE = 'GITHUB_INSUFFICIENT_SCOPE'
-
-export interface AuthInput {
-  username: string
-  accessToken: string
-  idToken: string
-}
 
 export interface UserSettings {
   notificationEmail?: string
@@ -70,6 +59,10 @@ export interface UserSettings {
 export interface UserFM {
   id: string
   username: string
+  /**
+   * GitHub's numeric user id. The avatar url is built from it.
+   */
+  githubId?: number
   starredReposCount: number
   /**
    * Repos (fullRepoNames) the user chose to hide: they stay starred on GitHub,

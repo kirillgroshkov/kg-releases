@@ -33,8 +33,8 @@ Backend with all the magic is [here](https://github.com/kirillgroshkov/kg-backen
 
 - Free, open source.
 - Simple github login. Automatically gets github stars.
-- Built with free tier of cloud infrastructure. Big thanks to Cloudflare, Firebase, GCP, and Netlify
-  (hosted it from 2018 to 2026).
+- Built with free tier of cloud infrastructure. Big thanks to Cloudflare, GCP, and Netlify (hosted
+  it from 2018 to 2026).
 - Near-realtime release notification (currently checks every hour).
 
 Feature requests, issues, PRs are welcome!
@@ -43,7 +43,7 @@ Feature requests, issues, PRs are welcome!
 
 - Preact
 - Typescript
-- Firebase Auth
+- Github OAuth
 - Hosted at Cloudflare Workers
 
 ## Develop

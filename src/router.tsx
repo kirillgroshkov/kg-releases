@@ -21,9 +21,9 @@ export function AppRouter(): JSX.Element | null {
 }
 
 // The guards read the user with `peek()` on purpose: like the Vue `beforeEnter` guards they ran as,
-// they are evaluated on navigation only, not reactively. During login the Firebase user lands in the
-// store before the Backend `auth` call completes, and a reactive guard would redirect to /releases
-// (and start fetching) too early. Logout navigates to `/` explicitly, so it needs no reactivity either.
+// they are evaluated on navigation only, not reactively. Login is a full-page redirect, and main.tsx
+// loads the user before the first render of a route. Logout navigates to `/` explicitly, so neither
+// needs reactivity.
 function HomeRoute(): JSX.Element {
   return (
     <Guard allow={!store.user.peek().uid} redirectTo="/releases" name="guestOnlyGuard">

@@ -5,6 +5,7 @@ import type { IsoDate, UnixTimestamp } from '@naturalcycles/js-lib/types'
 import { computed, signal } from '@preact/signals'
 import { withProgress } from '#src/decorators/decorators.js'
 import { errorDialog, isGithubInsufficientScopeError } from '#src/error.js'
+import { loginToUnstar } from '#src/srv/auth.service.js'
 import { isCanonicalSemverTag } from '#src/srv/model.js'
 import type { FeedOptions, Release, ReleasesByDay, RepoList } from '#src/srv/model.js'
 import { releasesService } from '#src/srv/releases.service.js'
@@ -121,29 +122,41 @@ export function closeUnstarDialog(): void {
 }
 
 /**
- * Closes the dialog right away and unstars in the background (no ghostMode, so nothing is blocked):
+ * Closes the dialog right away. To grant the permission the page goes to GitHub, and the repo is
+ * unstarred after the return (by main.tsx).
+ */
+export async function unstarConfirm(): Promise<void> {
+  const { repoFullName, needsPermission } = unstarDialog.value!
+  unstarDialog.value = null
+
+  if (needsPermission) {
+    loginToUnstar(repoFullName)
+    return
+  }
+
+  await unstar(repoFullName)
+}
+
+/**
+ * Unstars in the background (no ghostMode, so nothing is blocked):
  * the fetcher's topbar shows the progress, the repo's releases disappear from the list right away
  * (optimistically), and come back if it fails. Errors are shown with errorDialog.
  */
-export async function unstarConfirm(): Promise<void> {
-  const dialog = unstarDialog.value!
-  unstarDialog.value = null
-  setRepoUnstarring(dialog.repoFullName, true)
+export async function unstar(repoFullName: string): Promise<void> {
+  setRepoUnstarring(repoFullName, true)
 
   try {
-    // GitHub popup must be opened right in the click handler, otherwise the browser can block it
-    if (dialog.needsPermission) await releasesService.grantStarsPermission()
-    await releasesService.unstarRepo(dialog.repoFullName)
+    await releasesService.unstarRepo(repoFullName)
   } catch (err) {
     if (isGithubInsufficientScopeError(err)) {
       // Reopen the dialog, now asking to grant the permission (with a new click)
-      unstarDialog.value = { ...dialog, needsPermission: true }
+      unstarDialog.value = { repoFullName, needsPermission: true }
       return
     }
     errorDialog(err)
   } finally {
     // On success, unstarRepo has already removed the releases from the store
-    setRepoUnstarring(dialog.repoFullName, false)
+    setRepoUnstarring(repoFullName, false)
   }
 }
 
