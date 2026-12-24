@@ -1,5 +1,7 @@
 import type { ExportedHandler, IncomingRequestCfProperties } from '@cloudflare/workers-types'
 
+const BACKEND_ORIGIN = 'https://kg-backend3.appspot.com'
+
 /**
  * The dynamic part of the site, a Cloudflare Worker (see cloudflare.config.ts).
  * Only /api/* requests run it (`run_worker_first`), everything else is served from the static
@@ -8,12 +10,35 @@ import type { ExportedHandler, IncomingRequestCfProperties } from '@cloudflare/w
 // The Workers runtime requires the handler as the default export
 // oxlint-disable-next-line import/no-default-export
 export default {
-  fetch(request) {
-    const { pathname } = new URL(request.url)
-    if (pathname === '/api/geo') return geo(request)
+  async fetch(request) {
+    const url = new URL(request.url)
+    if (url.pathname.startsWith('/api/releases/')) return await proxyToBackend(request, url)
+    if (url.pathname === '/api/geo') return geo(request)
     return Response.json({ error: 'Not found' }, { status: 404 })
   },
 } satisfies ExportedHandler
+
+/**
+ * /api/releases/* → /releases/* on the backend (kg-backend3), response returned as is.
+ * Being on the page's own origin makes the backend's session cookie first-party: set by
+ * kg-backend3.appspot.com it would be a third-party cookie, which Safari and Firefox block.
+ * Login, cookies and their verification all live in the backend, there are no secrets here.
+ */
+async function proxyToBackend(request: Request, url: URL): Promise<Response> {
+  const headers = new Headers(request.headers)
+  // Always overwritten, so that a client can't spoof them through the proxy.
+  // The backend picks the GitHub OAuth App and the cookie attributes by this origin
+  headers.set('x-releases-origin', url.origin)
+  headers.set('x-client-ip', request.headers.get('cf-connecting-ip') ?? '')
+
+  return await fetch(BACKEND_ORIGIN + url.pathname.slice('/api'.length) + url.search, {
+    method: request.method,
+    headers,
+    body: request.body,
+    // Redirects (login, OAuth callback) are for the browser, don't follow them here
+    redirect: 'manual',
+  })
+}
 
 /**
  * GET /api/geo, for testing: open it in a browser to see your IP and where Cloudflare thinks you
